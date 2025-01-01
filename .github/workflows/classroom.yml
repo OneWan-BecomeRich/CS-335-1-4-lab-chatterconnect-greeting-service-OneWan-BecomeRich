@@ -1,0 +1,101 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Resolve Project Maven Dependencies
+        run: test -f pom.xml && mvn dependency:go-offline dependency:resolve-plugins || true
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Test English Blank Name arg
+        id: test-english-blank-name-arg
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test English Blank Name arg
+          setup-command: mvn compile
+          command: mvn -Dtest=EnglishGreetingServiceImplTest#testBlankNameArgument test
+          timeout: 10
+          max-score: 7
+      - name: Test English Null Name arg
+        id: test-english-null-name-arg
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test English Null Name arg
+          setup-command: mvn compile
+          command: mvn -Dtest=EnglishGreetingServiceImplTest#testNullNameArgument test
+          timeout: 10
+          max-score: 7
+      - name: Test English Greet Message
+        id: test-english-greet-message
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test English Greet Message
+          setup-command: mvn compile
+          command: mvn -Dtest=EnglishGreetingServiceImplTest#testGreet test
+          timeout: 10
+          max-score: 6
+      - name: Test Spanish Blank Name arg
+        id: test-spanish-blank-name-arg
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Spanish Blank Name arg
+          setup-command: mvn compile
+          command: mvn -Dtest=SpanishGreetingServiceImplTest#testBlankNameArgument test
+          timeout: 10
+          max-score: 7
+      - name: Test Spanish Null Name arg
+        id: test-spanish-null-name-arg
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Spanish Null Name arg
+          setup-command: mvn compile
+          command: mvn -Dtest=SpanishGreetingServiceImplTest#testNullNameArgument test
+          timeout: 10
+          max-score: 7
+      - name: Test Spanish Greet Message
+        id: test-spanish-greet-message
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Spanish Greet Message
+          setup-command: mvn compile
+          command: mvn -Dtest=SpanishGreetingServiceImplTest#testGreet test
+          timeout: 10
+          max-score: 6
+      - name: Test Checkstyle
+        id: test-checkstyle
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Checkstyle
+          setup-command: ''
+          command: mvn checkstyle:check
+          timeout: 10
+          max-score: 10
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          TEST-ENGLISH-BLANK-NAME-ARG_RESULTS: "${{steps.test-english-blank-name-arg.outputs.result}}"
+          TEST-ENGLISH-NULL-NAME-ARG_RESULTS: "${{steps.test-english-null-name-arg.outputs.result}}"
+          TEST-ENGLISH-GREET-MESSAGE_RESULTS: "${{steps.test-english-greet-message.outputs.result}}"
+          TEST-SPANISH-BLANK-NAME-ARG_RESULTS: "${{steps.test-spanish-blank-name-arg.outputs.result}}"
+          TEST-SPANISH-NULL-NAME-ARG_RESULTS: "${{steps.test-spanish-null-name-arg.outputs.result}}"
+          TEST-SPANISH-GREET-MESSAGE_RESULTS: "${{steps.test-spanish-greet-message.outputs.result}}"
+          TEST-CHECKSTYLE_RESULTS: "${{steps.test-checkstyle.outputs.result}}"
+        with:
+          runners: test-english-blank-name-arg,test-english-null-name-arg,test-english-greet-message,test-spanish-blank-name-arg,test-spanish-null-name-arg,test-spanish-greet-message,test-checkstyle
