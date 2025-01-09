@@ -8,8 +8,9 @@ public interface GreetingService {
 
     /**
      * Declares a method for generating greetings.
-     * @param name
-     * @return
+     * @param name the name of the user to greet
+     * @return the greeting message
+     * @throws IllegalArgumentException if the name is null or blank
      */
     String greet(String name);
 }
