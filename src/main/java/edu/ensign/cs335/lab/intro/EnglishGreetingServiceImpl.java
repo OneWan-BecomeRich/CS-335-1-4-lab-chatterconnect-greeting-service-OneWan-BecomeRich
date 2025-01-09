@@ -10,6 +10,10 @@ public class EnglishGreetingServiceImpl implements GreetingService {
     @Override
     public String greet(String name) {
         // TODO Implement this method
-        return "";
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("The name argument cannot be blank nor null.");
+        }
+
+        return "Hello, " + name;
     }
 }
