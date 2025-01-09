@@ -9,8 +9,11 @@ public class SpanishGreetingServiceImpl implements GreetingService {
 
     @Override
     public String greet(String name) {
-
         // TODO Implement this method
-        return "";
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("El argumento del nombre no puede estar en blanco ni nulo.");
+        }
+
+        return "Hola, " + name;
     }
 }
